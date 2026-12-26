@@ -1,0 +1,38 @@
+name: Multi-agent Playwright benchmark
+on:
+  push:
+    branches: [bench/agents-playwright-20261226]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test checks/agent-job.test.cjs checks/agents.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: Compare two local Playwright slots on the same runner
+        run: npm run bench:agents -- --out artifacts/agents
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: agent-comparison
+          path: |
+            artifacts/agents/run.json
+            artifacts/agents/raw/*/*/report.json
+            artifacts/agents/summary.json
+            artifacts/agents/index.html
+            artifacts/agents/comparison.svg
+          if-no-files-found: warn
+          retention-days: 7

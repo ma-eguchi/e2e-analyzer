@@ -1,15 +1,24 @@
 {
-  "name": "e2e-doctor",
+  "name": "e2e-analyzer",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "check": "node --test checks/*.test.cjs",
     "e2e": "playwright test",
     "demo": "node cli.cjs demo",
     "bench": "node cli.cjs bench",
     "verify:faults": "node cli.cjs faults",
-    "doctor": "node cli.cjs"
+    "doctor": "node cli.cjs",
+    "bench:agents": "node lib/agents.cjs",
+    "report:agents": "node lib/agent-report.cjs"
   },
-  "devDependencies": { "@playwright/test": "1.58.2" }
+  "devDependencies": {
+    "@playwright/test": "1.58.2"
+  },
+  "dependencies": {
+    "@babel/parser": "7.29.20"
+  }
 }
