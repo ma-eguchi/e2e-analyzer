@@ -1,0 +1,45 @@
+name: Playwright feedback under 20 concurrent clients
+on:
+  push:
+    branches: [bench/fast-feedback-20]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  feedback:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test checks/fast-feedback.test.cjs checks/agents.test.cjs checks/agent-job.test.cjs
+      - run: npx playwright install --with-deps chromium
+      - name: Three trials with 20 clients and a misrouted change
+        run: npm run bench:feedback -- --out artifacts/feedback
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: feedback
+          path: artifacts/feedback/*.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Original four-case FIFO and sharing-only comparison on this runner
+        run: npm run bench:agents -- --agents 20 --no-control --out artifacts/reference
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: reference
+          path: |
+            artifacts/reference/run.json
+            artifacts/reference/summary.json
+            artifacts/reference/raw/*/*/report.json
+          retention-days: 7
+          if-no-files-found: error

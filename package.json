@@ -12,6 +12,7 @@
     "bench": "node cli.cjs bench",
     "verify:faults": "node cli.cjs faults",
     "doctor": "node cli.cjs",
+    "bench:feedback": "node lib/fast-bench.cjs",
     "bench:agents": "node lib/agents.cjs",
     "report:agents": "node lib/agent-report.cjs"
   },
