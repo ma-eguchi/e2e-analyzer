@@ -65,6 +65,18 @@ test('handles auto-detection, disambiguation and explicit report selection', t =
   assert.doesNotMatch(result.stdout, /PRIVATE/);
 });
 
+test('scans the config directory for a project that does not set testDir', t => {
+  const {write, run} = project(t);
+  write('playwright.config.ts', "export default {projects:[{name:'desktop'},{name:'mobile',testDir:'mobile'}]}");
+  write('mobile/a.spec.ts', spec);
+  write('e2e/b.spec.ts', spec.replace("test('item'", "test.only('item'"));
+  const result = run('--json', '--no-report', '--fail-on', 'error');
+  assert.equal(result.status, 1, result.stderr);
+  const data = JSON.parse(result.stdout);
+  assert.equal(data.files, 2);
+  assert.equal(data.findings.find(f => f.rule === 'focused-test').file, 'e2e/b.spec.ts');
+});
+
 test('report-only diagnosis, invalid reports, and usage errors have distinct outcomes', t => {
   const {write, run} = project(t);
   assert.equal(run().status, 2);
