@@ -18,7 +18,7 @@ npx e2e-analyzer@0.2.0 --input .e2e/report.json --out artifacts/diagnosis
 - 実行レポートからモデル呼び出し回数、入力・出力トークン、操作の再生回数、記録との不一致（`REPLAY_STALE`）、キャッシュミスを集計します。取得できない使用量は不明と表示します。
 - 診断結果は `artifacts/diagnosis/e2e-analyzer.html` と `e2e-analyzer.json` に保存します。診断にモデルやブラウザは不要です。
 
-[20件の同時依頼で4方式を比較した結果と再現手順](https://github.com/ma-eguchi/e2e-analyzer/blob/main/docs/e2e-hybrid.ja.md)も参照してください。比較実験のコードは GitHub で配布しています。
+[20件の同時依頼で4方式を比較した結果と再現手順](https://github.com/ma-eguchi/e2e-analyzer/blob/a3a44d7f41fa89b3202bfd557566df921a28cf2f/docs/e2e-hybrid.ja.md)も参照してください。比較実験のコードは GitHub で配布しています。
 
 ## テストコードとレポートを調べる
 
