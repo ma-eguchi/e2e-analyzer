@@ -24,6 +24,19 @@ test('reads TS config, projects and JSON output options without running user cod
   assert.equal(result.dynamic, false);
 });
 
+test('projects without testDir use the config directory unless the config sets one', () => {
+  for (const [source, expected] of [
+    ["{ projects: [{ name: 'desktop' }, { name: 'mobile', testDir: 'mobile' }] }", ['mobile', '.']],
+    ["{ testDir: 'e2e', projects: [{ name: 'desktop' }, { testDir: 'mobile' }] }", ['e2e', 'mobile']],
+    ["{ ...base, projects: [{ name: 'desktop' }, { testDir: 'mobile' }] }", ['e2e', 'mobile']],
+    ["{ projects: [{ ...mobile, name: 'a' }, { ...mobile, name: 'b' }] }", ['mobile']],
+    ["{ projects: [{ name: 'desktop', ...unknown }, { testDir: 'mobile' }] }", ['mobile']],
+  ]) {
+    const { testDirs } = config("const base = { testDir: 'e2e' }; const mobile = { testDir: 'mobile' }; export default " + source);
+    assert.deepEqual(testDirs, expected, source);
+  }
+});
+
 test('CJS config reports patterns and dynamic paths as incomplete', () => {
   for (const code of ['testMatch: /spec/', 'testIgnore: "**/unit/**"', 'testDir: process.env.E2E', '...custom']) {
     const result = config(`
@@ -76,6 +89,16 @@ test('recognizes require, namespaced imports and local fixtures', () => {
     assert.equal(result.declarations, 1);
     assert.deepEqual(rules(result), ['focused-test']);
   }
+});
+
+test('recognizes a local fixture that is renamed to test on import', () => {
+  for (const statement of ["import { authTest as test } from './fixtures'", "const { authTest: test } = require('./fixtures')"]) {
+    const result = inspectSource(statement + "; test.only('case', fn);", 'suite.spec.js');
+    assert.equal(result.playwright, true);
+    assert.equal(result.declarations, 1);
+    assert.deepEqual(rules(result), ['focused-test']);
+  }
+  assert.equal(inspectSource("import { check as test } from 'other-runner'; test.only('case', fn);", 'a.spec.js').declarations, 0);
 });
 
 test('flags explicit alternative test runners only in files without Playwright', () => {

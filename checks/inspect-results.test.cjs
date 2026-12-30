@@ -60,6 +60,39 @@ test('shared stack frames group failures, but missing evidence keeps unknowns se
   assert.equal(groups[3].symptom, 'Timeout: page.waitForFunction');
 });
 
+test('a test timeout is described by the call that was still waiting', () => {
+  const limit = { message: '\x1b[31mTest timeout of 3000ms exceeded.\x1b[39m' };
+  const cleanup = { message: 'Error: afterEach failed' };
+  const click = { message: "Error: locator.click: Test timeout of 3000ms exceeded.\nCall log:\n  - waiting for getByRole('button')\n\n\n"
+    + "  4 |   await expect(page).toHaveURL('/cart');\n> 5 |   await button.click();\n    |                ^\n" };
+  const visible = { message: "Error: expect(locator).toBeVisible() failed\n\nLocator: getByTestId('total')\nExpected: visible" };
+  const described = { message: visible.message.replace('Error: ', 'Error: The total must be shown\n\n') };
+  const settled = { message: visible.message + '\nTimeout: 300ms' };
+  const timedOut = (line, ...errors) => ({ file: 'a.spec.ts', line, tests: [{
+    results: [{ ...attempt('timedOut'), error: errors[0], errors }],
+  }] });
+  const { groups } = inspectResults({ suites: [{ specs: [
+    timedOut(1, limit, click), timedOut(2, limit, cleanup, click), timedOut(3, limit, visible),
+    timedOut(4, limit), timedOut(5, limit, cleanup), timedOut(6, limit, settled), timedOut(7, limit, described),
+  ] }] });
+  assert.deepEqual(groups.map(g => [g.symptom, g.locations]), [
+    ['Timeout: locator.click', ['a.spec.ts:1', 'a.spec.ts:2']],
+    ['Assertion: toBeVisible', ['a.spec.ts:3', 'a.spec.ts:7']],
+    ['Timeout', ['a.spec.ts:4']],
+    ['Timeout', ['a.spec.ts:5']],
+    ['Timeout', ['a.spec.ts:6']],
+  ]);
+});
+
+test('ordinary source file names are kept so that failures can be located', () => {
+  const files = ['e2e/password-reset.spec.ts', 'e2e/token/refresh.spec.ts', 'e2e/users/[id].spec.ts',
+    'e2e/checkout-with-coupon-and-free-shipping.spec.ts'];
+  const { slowest } = inspectResults({ suites: [{ specs: files.map(file => ({ file, tests: [{ results: [attempt('passed')] }] })) }] });
+  assert.deepEqual(slowest.map(r => r.file), files);
+  const unsafe = inspectResults({ suites: [{ specs: [{ file: 'e2e/a\u202e.spec.ts', tests: [{ results: [attempt('passed')] }] }] }] });
+  assert.equal(unsafe.slowest[0].file, 'unknown');
+});
+
 test('no free-form errors, absolute paths, file traversals, urls or test names reach the summary', () => {
   const secret = 'sensitive-value';
   const files = ['/root/sensitive-value/order.spec.mts', 'C:\\sensitive-value\\test.js',

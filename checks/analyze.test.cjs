@@ -93,6 +93,26 @@ test('partial execution, retry, failure chronology and skipped test', () => {
   assert.deepEqual(data.prefixes, []);
 });
 
+test('the first failure follows the expected status of each test', () => {
+  const marked = (id, status, startTime) => {
+    const fixture = spec(id, { ...result([], status), startTime, errors: status === 'failed' ? [{ message: 'known bug' }] : [] });
+    fixture.tests[0].expectedStatus = 'failed';
+    return fixture;
+  };
+  const known = marked('known', 'failed', '2026-01-01T00:00:00Z');
+  assert.equal(analyze(report(known)).firstFailure, null);
+  const fixed = marked('fixed', 'passed', '2026-01-01T00:00:10Z');
+  assert.deepEqual(analyze(report(known, fixed)).firstFailure, { title: 'fixed', project: 'small', message: 'Unexpected pass' });
+});
+
+test('the first failure names the call that was waiting when the test timed out', () => {
+  const timedOut = { ...result([], 'timedOut'), startTime: '2026-01-01T00:00:00Z', errors: [
+    { message: 'Test timeout of 3000ms exceeded.' },
+    { message: 'Error: locator.click: Test timeout of 3000ms exceeded.\nCall log:\n  - waiting for getByRole(\'button\')' },
+  ] };
+  assert.equal(analyze(report(spec('a', timedOut))).firstFailure.message, 'Error: locator.click: Test timeout of 3000ms exceeded.');
+});
+
 test('reject missing or duplicate data, allow a spec to run in two projects', () => {
   const example = spec('a', result([]));
   assert.throws(() => analyze({}), /suites/);
