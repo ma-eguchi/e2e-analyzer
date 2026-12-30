@@ -1,7 +1,7 @@
 {
   "name": "e2e-analyzer",
-  "version": "0.1.0",
-  "description": "Inspect Playwright test suites and JSON reports locally, without running tests or loading project code.",
+  "version": "0.2.0",
+  "description": "Inspect Playwright and e2e test suites and JSON reports locally, without running tests or loading project code.",
   "keywords": [
     "playwright",
     "e2e",
@@ -45,12 +45,20 @@
     "verify:faults": "node cli.cjs faults",
     "analyze": "node cli.cjs analyze",
     "check:package": "node checks/package.cjs",
-    "prepublishOnly": "npm run check && npm run check:package"
+    "prepublishOnly": "npm run check && npm run check:package",
+    "bench:hybrid": "node examples/hybrid/run.cjs",
+    "report:hybrid": "node examples/hybrid/score.cjs",
+    "test": "npm run check"
   },
   "dependencies": {
     "@babel/parser": "7.29.20"
   },
   "devDependencies": {
-    "@playwright/test": "1.58.2"
+    "@ai-sdk/openai-compatible": "3.0.112",
+    "@e2e-dev/core": "0.26.1",
+    "@e2e-dev/web": "0.17.2",
+    "@playwright/test": "1.58.2",
+    "ai": "7.0.186",
+    "e2e": "0.26.1"
   }
 }
