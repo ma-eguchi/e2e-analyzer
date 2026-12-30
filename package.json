@@ -1,6 +1,6 @@
 {
   "name": "e2e-analyzer",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Inspect Playwright and e2e test suites and JSON reports locally, without running tests or loading project code.",
   "keywords": [
     "playwright",
