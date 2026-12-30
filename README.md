@@ -1,8 +1,24 @@
 # E2E Analyzer
 
-Playwright のテストコードと実行結果を読み、テストを遅くしている箇所と、最初に見る失敗を根拠つきで示します。診断中にテストコードを書き換えたり、テストを実行したりしません。
+Playwright と [e2e](https://e2e.com) のテストコードと実行結果を読み、テストを遅くしている箇所と、最初に見る失敗を根拠つきで示します。診断中にテストコードを書き換えたり、テストを実行したりしません。
 
 診断の入口は2つあります。テストを実行せずに調べるなら `npx e2e-analyzer`、フックや操作ごとの時間まで測るなら専用 Reporter と `cli.cjs analyze` を使います。npm のパッケージに入っているのは前者だけです。
+
+## e2e のAI操作とリプレイを調べる
+
+バージョン 0.2.0 から e2e のテストと実行レポート（`report-1`）に対応しています。Node.js 22 以上で、診断対象のプロジェクトのルートから実行します。
+
+```sh
+npx e2e-analyzer@0.2.0 --input .e2e/report.json --out artifacts/diagnosis
+```
+
+保存先を変更している場合は `--input` に実際のレポートのパスを渡してください。ソースだけを調べる場合は `--no-report` を使います。
+
+- ソースから `agent.act` や `agent.assert` などを呼んでいる位置を示します。Playwright と e2e が混在するプロジェクトも診断できます。
+- 実行レポートからモデル呼び出し回数、入力・出力トークン、操作の再生回数、記録との不一致（`REPLAY_STALE`）、キャッシュミスを集計します。取得できない使用量は不明と表示します。
+- 診断結果は `artifacts/diagnosis/e2e-analyzer.html` と `e2e-analyzer.json` に保存します。診断にモデルやブラウザは不要です。
+
+[20件の同時依頼で4方式を比較した結果と再現手順](https://github.com/ma-eguchi/e2e-analyzer/blob/main/docs/e2e-hybrid.ja.md)も参照してください。比較実験のコードは GitHub で配布しています。
 
 ## テストコードとレポートを調べる
 

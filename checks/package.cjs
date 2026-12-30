@@ -41,6 +41,11 @@ try {
   const preview = JSON.parse(npx('--layers', 'preview', '--json'));
   assert.equal(preview.layers.requests, 0);
   assert.equal(preview.layers.rows[0].layer, 'unit');
+  write('e2e/order.e2e.ts', "import {test} from 'e2e'; test('order', async ({agent}) => agent.act('private step'));");
+  const mixed = JSON.parse(npx('--no-report', '--json'));
+  assert.equal(mixed.e2e.agentSteps[0].method, 'act');
+  assert.doesNotMatch(JSON.stringify(mixed), /private step/);
+  assert.ok(!fs.existsSync(path.join(modules, 'e2e')));
   assert.ok(!fs.existsSync(path.join(cwd, 'executed')));
   console.log('Verified %s, %d files, local npx %s, JSON and HTML', pack.filename, pack.files.length, command);
 } finally {
